@@ -40,8 +40,10 @@ adr/                        Les décisions propres au site (ADR-018 : les sectio
 src/pages/index.js          La page d'accueil
 src/pages/access-denied.js  La page « Accès refusé » des sections protégées
 protected/                  Les sections protégées (Interne, Client, Partenaire), voir plus bas
+src/components/ShareButtons « Partager cette page » au bas des pages publiques, voir plus bas
+src/theme/DocItem/Footer    Le pied de page des pages de doc, qui l'affiche
 src/css/custom.css          La charte (couleurs, police, libellés .ui et .statut)
-static/img/                 Logo Elite CSP (SVG), favicon
+static/img/                 Logo Elite CSP (SVG), favicon, image de partage (social-card.png)
 ```
 
 Une page s'ajoute dans son dossier avec un `sidebar_position` ; le menu latéral se construit seul.
@@ -178,6 +180,48 @@ docker compose -f docker-compose.protected.yml up --build
 « Se déconnecter », dans la barre de chaque section, ferme la session d'oauth2-proxy et celle de Keycloak.
 Le realm et les secrets du banc sont des valeurs de test, publiques par construction : la production a son
 propre realm et ses propres secrets (à préparer avec le go-live, comme le sidecar oauth2-proxy du chart Helm).
+
+## Partager une page sur les réseaux sociaux
+
+Au bas de chaque page de documentation **publique**, la rangée « Partager cette page » propose LinkedIn,
+Facebook, X, Bluesky, Reddit, WhatsApp, le courriel, « Partager… » (le partage du système, affiché seulement
+si le navigateur l'offre, sur mobile surtout) et « Copier le lien ». Elle n'apparaît jamais dans une section
+protégée (`src/components/ShareButtons`).
+
+**De simples liens, pas de widget.** Chaque bouton ouvre l'adresse de partage de la plateforme avec
+l'adresse de la page : aucun script tiers (la CSP de `nginx-security-headers.conf` reste inchangée), aucun
+pistage du lecteur. L'aperçu affiché par la plateforme (titre, description, image) vient des balises
+Open Graph que Docusaurus écrit dans chaque page : le `title` et la `description` du front matter, et
+l'image `themeConfig.image` de `docusaurus.config.js`.
+
+**Ce qui vaut pour toutes les plateformes**
+
+- **Le site doit être joignable depuis Internet** à l'adresse de `url` (`docusaurus.config.js`) : c'est le
+  robot de la plateforme qui lit la page pour en faire l'aperçu. Tant que le site n'est servi qu'en local
+  ou sur Docker Desktop, le partage ouvre bien la plateforme, mais sans aperçu.
+- **L'image de partage** est `static/img/social-card.png` (1200 × 630 px, le format qu'attendent
+  LinkedIn, Facebook et X), déclarée dans `themeConfig.image`. Une page peut avoir la sienne (`image:`
+  dans son front matter, même format, texte lisible en petit).
+- **Chaque page a une `description`** dans son front matter : c'est le texte de l'aperçu.
+- **Les aperçus sont mis en cache** par les plateformes. Après un changement de titre, de description ou
+  d'image, on force la relecture avec l'outil de chaque plateforme (ci-dessous).
+
+**Les tâches par plateforme**
+
+| Plateforme | Une fois | À chaque publication ou changement |
+|---|---|---|
+| **LinkedIn** | Créer la page entreprise Elite CSP et y mettre l'adresse du site. Aucune application ni clé à déclarer pour le bouton. | Vérifier l'aperçu dans le **Post Inspector** (`linkedin.com/post-inspector`), qui relit aussi la page. Publier depuis la page entreprise plutôt qu'un profil personnel. |
+| **Facebook** | Créer la Page Elite CSP. Facultatif : vérifier le domaine dans le Business Manager (Meta), pour garder la maîtrise des aperçus du domaine. Aucune application nécessaire (`fb:app_id` n'est pas requis). | Vérifier et rafraîchir l'aperçu dans le **Sharing Debugger** (`developers.facebook.com/tools/debug`), « Scrape Again ». |
+| **X (Twitter)** | Créer le compte Elite CSP. Rien à déclarer : Docusaurus écrit déjà `twitter:card` (grande image). Facultatif : ajouter `twitter:site` (le compte) dans `themeConfig.metadata`. | X n'a plus d'outil public d'aperçu : composer le message sans l'envoyer pour voir la carte. Le cache se renouvelle de lui-même (environ 7 jours). |
+| **Bluesky** | Créer le compte. Facultatif : prendre le domaine comme identifiant (`@elite-maintenance.ca`, enregistrement DNS TXT `_atproto`), gage d'authenticité. | Bluesky lit l'aperçu au moment de la composition : vérifier la carte avant d'envoyer. |
+| **Reddit** | Créer un compte de marque et lire les règles des communautés visées (beaucoup refusent l'autopromotion). | Publier dans une communauté pertinente, en participant à la discussion ; pas de publication en série. |
+| **WhatsApp** | Rien : le lien ouvre l'application avec le titre et l'adresse. Facultatif : WhatsApp Business et une chaîne Elite CSP. | L'aperçu suit le cache de Meta : le rafraîchir dans le Sharing Debugger. |
+| **TikTok** | Créer un compte professionnel (Business) Elite CSP et mettre l'adresse du site dans la bio. **TikTok n'a pas d'adresse de partage d'un lien** : on y arrive par « Partager… » sur mobile ou « Copier le lien ». | Publier de **courtes vidéos verticales** (9:16, 15 à 60 s) qui montrent un geste de la plateforme, et renvoient à la page par la bio ou un commentaire épinglé. La vidéo de formation peut en fournir les extraits. |
+| **Courriel** | Rien. | Rien : le courriel s'ouvre avec le titre en objet et l'adresse dans le corps. |
+
+**À ne jamais faire** : partager une adresse de section protégée (`/internal/`, `/clients/…`,
+`/partners/…`). Elle n'a pas de bouton de partage et reste fermée à qui n'a pas le bon groupe, mais son
+adresse révélerait l'existence d'un client ou d'un partenaire (ADR-018).
 
 ## Versionner la documentation
 

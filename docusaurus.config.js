@@ -91,7 +91,8 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
-      image: 'img/logo-elite.png',
+      // L'image de partage (Open Graph, carte X) : 1200 x 630, aux couleurs de la charte.
+      image: 'img/social-card.png',
       colorMode: {
         defaultMode: 'light',
         respectPrefersColorScheme: true,

@@ -409,5 +409,20 @@
   "theme.tags.tagsPageTitle": {
     "message": "Tags",
     "description": "The title of the tag list page"
+  },
+  "share.title": {
+    "message": "Partager cette page"
+  },
+  "share.email": {
+    "message": "Courriel"
+  },
+  "share.native": {
+    "message": "Partager…"
+  },
+  "share.copy": {
+    "message": "Copier le lien"
+  },
+  "share.copied": {
+    "message": "Lien copié"
   }
 }
