@@ -94,14 +94,22 @@ docker compose down
   | staging       | `values-test.yaml` | `ClusterIP` + Ingress à activer (`ingress.*`) |
   | prod          | `values-prod.yaml` | 2 répliques, `ClusterIP` + Ingress TLS à activer |
 
-  À la main :
+  À la main (les commandes se copient telles quelles, sans rien remplacer) :
 
   ```powershell
-  docker build -t docker.io/<namespace>/elite-maintenance:docs-local .
+  docker build -t docker.io/bigmwaj/elite-maintenance:docs-local .
   helm upgrade --install elite-maintenance-docs helm/elite-maintenance-docs `
     -n elite-maintenance-dev -f helm/elite-maintenance-docs/values-dev.yaml `
-    --set image.repository=docker.io/<namespace>/elite-maintenance --set image.tag=local
+    --set image.tag=local
   ```
+
+  - Le chart prend déjà le dépôt `docker.io/bigmwaj/elite-maintenance` (`image.repository` dans `values.yaml`)
+    et ajoute le préfixe `docs-` au tag : `image.tag=local` donne l'image `docs-local`, celle construite
+    juste avant. Le `docker build` doit donc précéder le `helm upgrade`, sinon le pod ne trouve pas l'image.
+  - Pour un autre compte Docker Hub, changez le nom dans le `docker build` **et** ajoutez
+    `--set image.repository=docker.io/<compte>/elite-maintenance` (avec le vrai nom du compte : un
+    `<compte>` laissé tel quel donne un pod en `InvalidImageName`).
+  - Vérification : `kubectl get pods -n elite-maintenance-dev -l app=docs` doit montrer `Running 1/1`.
 
   Le chart ne déploie pas encore oauth2-proxy : tant qu'il n'est pas là, les sections protégées restent
   fermées (le site public n'est pas touché).
