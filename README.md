@@ -111,21 +111,38 @@ docker compose down
   - Pour un autre compte Docker Hub, changez le nom dans le `docker build` **et** ajoutez
     `--set image.repository=docker.io/<compte>/elite-maintenance` (avec le vrai nom du compte : un
     `<compte>` laissé tel quel donne un pod en `InvalidImageName`).
-  - Vérification : `kubectl get pods -n elite-maintenance-dev -l app=docs` doit montrer `Running 1/1`.
+  - Vérification : `kubectl get pods -n elite-maintenance-dev -l app=docs` doit montrer `Running 2/2`
+    (nginx et oauth2-proxy).
 
-  Le chart ne déploie pas encore oauth2-proxy : tant qu'il n'est pas là, les sections protégées restent
-  fermées (le site public n'est pas touché).
+  En dev, le chart ajoute le sidecar **oauth2-proxy** (`oauth2Proxy.enabled` dans `values-dev.yaml`),
+  branché sur le realm **`elite-csp`** du Keycloak du dev. Il lit le secret
+  `elite-maintenance-docs-oauth2-proxy` (clés `client-secret` et `cookie-secret`), qui doit exister avant le
+  `helm upgrade`. Le secret du client est celui du client `docs-oauth2-proxy` du realm (console Keycloak ›
+  Clients › docs-oauth2-proxy › Credentials) :
+
+  ```bash
+  kubectl create secret generic elite-maintenance-docs-oauth2-proxy -n elite-maintenance-dev \
+    --from-literal=client-secret='<secret du client docs-oauth2-proxy>' \
+    --from-literal=cookie-secret="$(openssl rand -hex 16)"
+  ```
+
+  En test et en prod, le sidecar reste désactivé (sections fermées) jusqu'au go-live : il faudra le realm
+  de production, son secret, et `oauth2Proxy.issuerUrl` / `redirectUrl` en https.
 
 ## Sections protégées : Interne, Client, Partenaire
 
 À côté du site public, la documentation a des **sections protégées** (ADR-018), lisibles après connexion
 seulement :
 
-| Section | Adresse | Lue par (groupe Keycloak du realm `elite-maintenance-docs`) |
+| Section | Adresse | Lue par (realm Keycloak `elite-csp`) |
 |---|---|---|
-| Interne | `/internal/` | l'équipe interne (`/internal`) |
-| Client `<code>` | `/clients/<code>/` | ce client (`/clients/<CODE>`) et l'équipe interne |
-| Partenaire `<code>` | `/partners/<code>/` | ce partenaire (`/partners/<CODE>`) et l'équipe interne |
+| Interne | `/internal/` | le rôle `internal_users` (l'équipe interne) |
+| Client `<code>` | `/clients/<code>/` | le rôle `client_users` **et** le groupe `/clients/<CODE>` ; ou `internal_users` |
+| Partenaire `<code>` | `/partners/<code>/` | le rôle `partner_users` **et** le groupe `/partners/<CODE>` ; ou `internal_users` |
+
+Le **rôle** du realm dit le type de la personne (interne, client, partenaire) ; le **groupe** dit quel client
+ou quel partenaire. Un compte de `/clients/CL01` sans le rôle `client_users`, ou un partenaire placé dans
+`/clients/CL01`, est refusé.
 
 **Chaque section est un site Docusaurus à part**, construit seul dans `build/<chemin>` : Docusaurus met le
 contenu des pages dans des fichiers `/assets/js` publics et les titres de toutes les pages dans le menu,
@@ -138,27 +155,33 @@ protected/sections.json            la liste des sections (type, code, titre, lan
 protected/internal/                les pages de la section interne
 protected/clients/<code>/          les pages d'un client (code en minuscules)
 protected/partners/<code>/         les pages d'un partenaire
-scripts/protected-sections.mjs     lit sections.json (chemin, baseUrl, groupes de chaque section)
+scripts/protected-sections.mjs     lit sections.json (chemin, baseUrl, rôle et groupe de chaque section)
 scripts/protected-sites.mjs        construit les sections, vérifie le site public, écrit le bloc nginx
-keycloak/                          le realm de test elite-maintenance-docs (banc local seulement)
+nginx-docs-authz.js                le contrôle d'accès (njs) : rôle ET groupe, ou internal_users
+keycloak/                          le realm de test elite-csp (banc local seulement)
 docker-compose.protected.yml       le banc local : le site, oauth2-proxy, Keycloak
 ```
 
 - **Ajouter un client ou un partenaire** : une entrée dans `protected/sections.json`, son dossier avec un
-  `index.md`, et son groupe dans le realm (`/clients/<CODE>` ou `/partners/<CODE>`), auquel on ajoute ses
-  comptes. Aucun code ne change.
+  `index.md`, et son groupe dans le realm `elite-csp` (`/clients/<CODE>` ou `/partners/<CODE>`). Chaque
+  compte reçoit ce groupe **et** son rôle de type (`client_users` ou `partner_users`). Aucun code ne change.
 - **Écrire dans une section** : `npm run start:protected -- internal` (ou `client-cl01`, `partner-ptn01`)
   la sert sur `http://localhost:3001` avec rechargement à chaud, sans connexion. Une section a une seule
   langue (`locale` dans `sections.json`) ; ses pages suivent le guide de rédaction.
 - **Jamais de lien du site public vers une section protégée.** Une page protégée renvoie au site public par
   son adresse complète (`/fr/docs/...`) ; ses liens internes visent ses propres fichiers, et `npm run build`
   les vérifie section par section.
-- **L'accès** : nginx sert chaque section derrière `auth_request` vers **oauth2-proxy**, qui écoute à côté
-  de lui sur `127.0.0.1:4180` et n'admet que les groupes de la section (`allowed_groups`, lus dans le claim
-  `groups` du jeton Keycloak). Sans session : la connexion Keycloak, puis retour à la page. Sans le bon
-  groupe : la page publique « Accès refusé » (`/access-denied`). **Sans oauth2-proxy, les sections restent
-  fermées** (l'autorisation échoue). Les réponses sont `private, no-store` et `noindex` ; le journal
-  d'accès nomme le lecteur (`user.email`).
+- **L'accès** : nginx sert chaque section derrière `auth_request` vers un petit script njs
+  (`nginx-docs-authz.js`, le JavaScript de nginx). Le script demande à **oauth2-proxy**, qui écoute à côté
+  de lui sur `127.0.0.1:4180`, qui est connecté : oauth2-proxy lui rend les groupes du jeton Keycloak
+  (claim `groups`) et les rôles du realm (préfixés `role:`). Le script applique ensuite la règle de la
+  section, rôle **et** groupe. Pourquoi un script : oauth2-proxy ne sait vérifier que « l'un des groupes »,
+  et un `if` de nginx s'évalue avant l'`auth_request`. Sans session : la connexion Keycloak, puis retour à
+  la page. Sans le bon rôle ou le bon groupe : la page publique « Accès refusé » (`/access-denied`).
+  **Sans oauth2-proxy, les sections restent fermées** (la page « Accès refusé », en 503). Dans Kubernetes,
+  oauth2-proxy est un sidecar du pod (`oauth2Proxy.*` dans les valeurs du chart) ; ses sessions vivent dans
+  le cookie, si bien que plusieurs répliques les partagent. Les réponses sont `private, no-store` et
+  `noindex` ; le journal d'accès nomme le lecteur (`user.email`).
 
 ### Essayer en local
 
@@ -171,15 +194,16 @@ docker compose -f docker-compose.protected.yml up --build
 | Adresse | Compte (identifiant = mot de passe) |
 |---|---|
 | `http://localhost:3100/docs/` | aucun : le site public |
-| `http://localhost:3100/internal/` | `interne` |
-| `http://localhost:3100/clients/cl01/` | `cl01` (et `interne`) |
-| `http://localhost:3100/partners/ptn01/` | `ptn01` (et `interne`) |
-| partout refusé | `sansacces`, un compte sans groupe |
+| `http://localhost:3100/internal/` | `interne` (rôle `internal_users`) |
+| `http://localhost:3100/clients/cl01/` | `cl01` (rôle `client_users`, groupe `/clients/CL01`), et `interne` |
+| `http://localhost:3100/partners/ptn01/` | `ptn01` (rôle `partner_users`, groupe `/partners/PTN01`), et `interne` |
+| partout refusé | `cl01sanstype` (le groupe sans le rôle), `ptn01groupecl01` (un partenaire dans `/clients/CL01`), `sansacces` (ni rôle ni groupe) |
 | `http://localhost:8181/` | la console Keycloak (`admin` / `admin`) |
 
 « Se déconnecter », dans la barre de chaque section, ferme la session d'oauth2-proxy et celle de Keycloak.
 Le realm et les secrets du banc sont des valeurs de test, publiques par construction : la production a son
-propre realm et ses propres secrets (à préparer avec le go-live, comme le sidecar oauth2-proxy du chart Helm).
+propre realm et ses propres secrets (à préparer avec le go-live ; le sidecar oauth2-proxy du chart Helm est
+prêt, activé en dev).
 
 ## Partager une page sur les réseaux sociaux
 

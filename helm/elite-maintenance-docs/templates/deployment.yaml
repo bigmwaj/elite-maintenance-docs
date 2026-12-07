@@ -59,6 +59,95 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+        {{- with .Values.oauth2Proxy }}
+        {{- if .enabled }}
+        {{- if not .issuerUrl }}{{ fail "oauth2Proxy.issuerUrl est requis quand oauth2Proxy.enabled" }}{{ end }}
+        {{- if not .redirectUrl }}{{ fail "oauth2Proxy.redirectUrl est requis quand oauth2Proxy.enabled" }}{{ end }}
+        {{- $oidc := printf "%s/protocol/openid-connect" (trimSuffix "/" .issuerUrl) }}
+        {{- $backchannel := $oidc }}
+        {{- if .internalUrl }}
+        {{- $realm := regexFind "/realms/[^/]+$" (trimSuffix "/" .issuerUrl) }}
+        {{- $backchannel = printf "%s%s/protocol/openid-connect" (trimSuffix "/" .internalUrl) $realm }}
+        {{- end }}
+        # oauth2-proxy (ADR-018): only nginx calls it, on 127.0.0.1:4180 -- never exposed outside the pod, hence
+        # no probe (the kubelet cannot reach the loopback). Sessions live in the cookie: several replicas
+        # share them through the same cookie secret.
+        - name: oauth2-proxy
+          image: {{ .image }}
+          env:
+            - name: OAUTH2_PROXY_HTTP_ADDRESS
+              value: 127.0.0.1:4180
+            - name: OAUTH2_PROXY_REVERSE_PROXY
+              value: "true"
+            # Only /oauth2/auth and the sign-in/out pages are used: nginx serves the pages itself.
+            - name: OAUTH2_PROXY_UPSTREAMS
+              value: static://202
+            - name: OAUTH2_PROXY_PROVIDER
+              value: keycloak-oidc
+            - name: OAUTH2_PROXY_CLIENT_ID
+              value: {{ .clientId | quote }}
+            - name: OAUTH2_PROXY_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .existingSecret }}
+                  key: client-secret
+            - name: OAUTH2_PROXY_COOKIE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .existingSecret }}
+                  key: cookie-secret
+            - name: OAUTH2_PROXY_CODE_CHALLENGE_METHOD
+              value: S256
+            - name: OAUTH2_PROXY_SCOPE
+              value: openid email profile
+            - name: OAUTH2_PROXY_REDIRECT_URL
+              value: {{ .redirectUrl | quote }}
+            - name: OAUTH2_PROXY_OIDC_ISSUER_URL
+              value: {{ .issuerUrl | quote }}
+            {{- if .internalUrl }}
+            # The browser and the pod see Keycloak at two addresses: no discovery, each address given.
+            - name: OAUTH2_PROXY_SKIP_OIDC_DISCOVERY
+              value: "true"
+            - name: OAUTH2_PROXY_LOGIN_URL
+              value: {{ printf "%s/auth" $oidc | quote }}
+            - name: OAUTH2_PROXY_REDEEM_URL
+              value: {{ printf "%s/token" $backchannel | quote }}
+            - name: OAUTH2_PROXY_OIDC_JWKS_URL
+              value: {{ printf "%s/certs" $backchannel | quote }}
+            - name: OAUTH2_PROXY_PROFILE_URL
+              value: {{ printf "%s/userinfo" $backchannel | quote }}
+            - name: OAUTH2_PROXY_VALIDATE_URL
+              value: {{ printf "%s/userinfo" $backchannel | quote }}
+            {{- end }}
+            # Signing out also ends the Keycloak session; otherwise signing in again would be silent.
+            - name: OAUTH2_PROXY_BACKEND_LOGOUT_URL
+              value: {{ printf "%s/logout?id_token_hint={id_token}" $backchannel | quote }}
+            - name: OAUTH2_PROXY_OIDC_GROUPS_CLAIM
+              value: groups
+            # X-Auth-Request-Email on /oauth2/auth: nginx logs who reads.
+            - name: OAUTH2_PROXY_SET_XAUTHREQUEST
+              value: "true"
+            - name: OAUTH2_PROXY_EMAIL_DOMAINS
+              value: "*"
+            - name: OAUTH2_PROXY_SKIP_PROVIDER_BUTTON
+              value: "true"
+            - name: OAUTH2_PROXY_COOKIE_NAME
+              value: {{ .cookieName | quote }}
+            - name: OAUTH2_PROXY_COOKIE_SECURE
+              value: {{ .cookieSecure | quote }}
+            - name: OAUTH2_PROXY_COOKIE_SAMESITE
+              value: lax
+            - name: OAUTH2_PROXY_COOKIE_EXPIRE
+              value: {{ .cookieExpire | quote }}
+          resources:
+            {{- toYaml .resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+        {{- end }}
+        {{- end }}
       volumes:
         - name: tmp
           emptyDir: {}

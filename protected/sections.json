@@ -1,5 +1,5 @@
 {
-  "$comment": "Les sections protégées de la documentation (ADR-018). Chacune est un site Docusaurus à part, construit dans build/<chemin> et servi derrière oauth2-proxy. Ajouter un client ou un partenaire : une entrée ici, son dossier protected/<chemin>/ avec un index.md, et son groupe dans le realm elite-maintenance-docs. L'équipe interne (groupe /internal) lit toutes les sections.",
+  "$comment": "Les sections protégées de la documentation (ADR-018). Chacune est un site Docusaurus à part, construit dans build/<chemin> et servi derrière oauth2-proxy. Ajouter un client ou un partenaire : une entrée ici, son dossier protected/<chemin>/ avec un index.md, et son groupe dans le realm elite-csp (/clients/<CODE> ou /partners/<CODE>), donné à ses comptes avec leur rôle client_users ou partner_users. L'équipe interne (rôle internal_users) lit toutes les sections.",
   "sections": [
     {"kind": "internal", "title": "Documentation interne", "locale": "fr"},
     {"kind": "client", "code": "CL01", "title": "Espace client CL01", "locale": "fr"},

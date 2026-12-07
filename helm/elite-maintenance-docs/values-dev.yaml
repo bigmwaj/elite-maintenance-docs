@@ -3,3 +3,14 @@
 service:
   type: LoadBalancer
   port: 3000
+
+# Les sections protégées, derrière le Keycloak du dev (namespace auth-server) : le navigateur le voit sur
+# localhost:8180, le pod sur le service du cluster. Le secret elite-maintenance-docs-oauth2-proxy se crée à
+# la main (README, « Sections protégées »).
+oauth2Proxy:
+  enabled: true
+  issuerUrl: http://localhost:8180/realms/elite-csp
+  internalUrl: http://keycloak-server.auth-server.svc.cluster.local:8180
+  redirectUrl: http://localhost:3000/oauth2/callback
+  # http en dev : un cookie Secure ne serait jamais renvoyé.
+  cookieSecure: false

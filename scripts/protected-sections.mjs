@@ -3,11 +3,14 @@
 // Une section est un site Docusaurus à part : le site public ne contient rien d'elle (ni page, ni titre, ni
 // fichier JS), puisque Docusaurus met le contenu de chaque page dans des fichiers /assets/js publics et les
 // titres de toutes les pages dans le menu de chaque page. Chaque section est donc construite seule, dans
-// build/<chemin>, et nginx la sert derrière oauth2-proxy, qui n'admet que les groupes Keycloak listés ici.
+// build/<chemin>, et nginx la sert derrière oauth2-proxy et le realm Keycloak elite-csp.
 //
-//   internal            -> /internal/          groupe /internal
-//   client CL01         -> /clients/cl01/      groupes /clients/CL01 et /internal
-//   partner PTN01       -> /partners/ptn01/    groupes /partners/PTN01 et /internal
+// Qui lit quoi (ADR-018, décision révisée) : le TYPE de la personne est un rôle du realm, l'organisation
+// (le client ou le partenaire) est un groupe. Il faut les deux, sauf pour l'équipe interne, qui lit tout.
+//
+//   internal            -> /internal/          rôle internal_users
+//   client CL01         -> /clients/cl01/      rôle client_users ET groupe /clients/CL01, ou internal_users
+//   partner PTN01       -> /partners/ptn01/    rôle partner_users ET groupe /partners/PTN01, ou internal_users
 //
 // Utilisé par docusaurus.config.js (SITE=<id>) et scripts/protected-sites.mjs (construction, nginx).
 import fs from 'node:fs';
@@ -17,18 +20,19 @@ import {fileURLToPath} from 'node:url';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = path.join(ROOT, 'protected', 'sections.json');
 
-// L'équipe interne lit toutes les sections.
-export const INTERNAL_GROUP = '/internal';
+// Les rôles du realm elite-csp qui portent le type de la personne. L'équipe interne lit toutes les sections.
+export const ROLES = {internal: 'internal_users', client: 'client_users', partner: 'partner_users'};
 
+// role et group : ce qu'il faut, en plus d'internal_users qui suffit partout. null pour la section interne.
 const KINDS = {
-  internal: () => ({id: 'internal', path: 'internal', groups: [INTERNAL_GROUP]}),
+  internal: () => ({id: 'internal', path: 'internal', role: null, group: null}),
   client: (code) => ({id: `client-${code.toLowerCase()}`, path: `clients/${code.toLowerCase()}`,
-    groups: [`/clients/${code}`, INTERNAL_GROUP]}),
+    role: ROLES.client, group: `/clients/${code}`}),
   partner: (code) => ({id: `partner-${code.toLowerCase()}`, path: `partners/${code.toLowerCase()}`,
-    groups: [`/partners/${code}`, INTERNAL_GROUP]}),
+    role: ROLES.partner, group: `/partners/${code}`}),
 };
 
-/** Les sections, chacune avec son id, son chemin, son baseUrl, son dossier source et ses groupes. */
+/** Les sections, chacune avec son id, son chemin, son baseUrl, son dossier source, son rôle et son groupe. */
 export function protectedSections() {
   const {sections} = JSON.parse(fs.readFileSync(FILE, 'utf8'));
   // La section interne existe toujours : c'est elle qui déclare la variable $elite_docs_user de nginx.

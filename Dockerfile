@@ -24,15 +24,19 @@ FROM nginxinc/nginx-unprivileged:1.30-alpine
 # Le server block d'origine écoute aussi sur 8080 et répondrait par la page d'accueil de nginx.
 # worker_processes auto compterait les cœurs du nœud, pas la limite du pod : deux suffisent pour des
 # fichiers statiques. Le grep fait échouer la construction si la ligne n'est pas trouvée.
+# njs (le module JavaScript de nginx, livré dans l'image) fait le contrôle d'accès des sections protégées.
 USER root
 RUN rm -f /etc/nginx/conf.d/default.conf \
  && sed -i 's/^worker_processes .*;/worker_processes 2;/' /etc/nginx/nginx.conf \
- && grep -q '^worker_processes 2;' /etc/nginx/nginx.conf
+ && grep -q '^worker_processes 2;' /etc/nginx/nginx.conf \
+ && sed -i '1i load_module modules/ngx_http_js_module.so;' /etc/nginx/nginx.conf \
+ && test -f /etc/nginx/modules/ngx_http_js_module.so
 USER 101
 
 COPY --chown=101:101 --from=build /app/build /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/elite-maintenance-docs.conf
 COPY nginx-security-headers.conf /etc/nginx/snippets/security-headers.conf
+COPY nginx-docs-authz.js /etc/nginx/njs/docs-authz.js
 # La table des redirections entre les deux langues, générée par npm run build.
 COPY --from=build /app/.generated/locale-redirects.conf /etc/nginx/snippets/locale-redirects.conf
 # Les locations des sections protégées (ADR-018), générées par npm run build à partir de

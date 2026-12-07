@@ -45,3 +45,34 @@ ingress:
   # - secretName: elite-maintenance-docs-tls
   #   hosts: [docs.example.com]
   tls: []
+
+# oauth2-proxy, le gardien des sections protégées (ADR-018) : un sidecar du pod, qui écoute sur
+# 127.0.0.1:4180, là où nginx l'attend (auth_request, /oauth2/). Désactivé : les sections protégées restent
+# fermées (page « Accès refusé », 503) et le site public n'est pas touché.
+oauth2Proxy:
+  enabled: false
+  image: quay.io/oauth2-proxy/oauth2-proxy:v7.12.0
+  # L'émetteur des jetons tel que le navigateur le voit : https://<keycloak>/realms/elite-csp.
+  issuerUrl: ""
+  # L'adresse de Keycloak vue depuis le pod, quand elle diffère de celle du navigateur (Docker Desktop :
+  # localhost pour le navigateur, le service du cluster pour le pod). Renseignée, la découverte OIDC est
+  # désactivée et chaque adresse est donnée une à une, comme dans docker-compose.protected.yml. Vide :
+  # découverte sur issuerUrl.
+  internalUrl: ""
+  clientId: docs-oauth2-proxy
+  # L'adresse de retour après la connexion : <adresse publique du site>/oauth2/callback.
+  redirectUrl: ""
+  # Le secret, créé à part dans le namespace (jamais dans les valeurs) : clés client-secret (le secret du
+  # client Keycloak) et cookie-secret (16, 24 ou 32 octets).
+  existingSecret: elite-maintenance-docs-oauth2-proxy
+  cookieName: _elite_docs
+  # Secure en test et en prod (TLS devant le site) ; false seulement en http (dev).
+  cookieSecure: true
+  cookieExpire: 8h
+  resources:
+    requests:
+      cpu: 10m
+      memory: 24Mi
+    limits:
+      cpu: 200m
+      memory: 64Mi

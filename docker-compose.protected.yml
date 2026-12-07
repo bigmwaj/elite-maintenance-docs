@@ -4,10 +4,12 @@
 #   docker compose -f docker-compose.protected.yml up --build
 #
 #   http://localhost:3100/docs/              le site public, sans connexion
-#   http://localhost:3100/internal/          interne / interne
-#   http://localhost:3100/clients/cl01/      cl01 / cl01        (et interne)
-#   http://localhost:3100/partners/ptn01/    ptn01 / ptn01      (et interne)
-#   sansacces / sansacces : un compte sans groupe, refusé partout
+#   Le realm de test elite-csp (keycloak/elite-csp-realm.json) ; identifiant = mot de passe.
+#   http://localhost:3100/internal/          interne           (rôle internal_users : lit tout)
+#   http://localhost:3100/clients/cl01/      cl01              (rôle client_users + groupe /clients/CL01)
+#   http://localhost:3100/partners/ptn01/    ptn01             (rôle partner_users + groupe /partners/PTN01)
+#   refusés : cl01sanstype (le groupe sans le rôle), ptn01groupecl01 (partenaire dans /clients/CL01),
+#             sansacces (ni rôle ni groupe)
 #   http://localhost:8181/                   la console Keycloak (admin / admin)
 #
 # Le site est l'image de production (Dockerfile) ; oauth2-proxy partage son réseau (network_mode), comme
@@ -56,15 +58,15 @@ services:
       OAUTH2_PROXY_CODE_CHALLENGE_METHOD: S256
       OAUTH2_PROXY_SCOPE: openid email profile
       OAUTH2_PROXY_REDIRECT_URL: http://localhost:3100/oauth2/callback
-      OAUTH2_PROXY_OIDC_ISSUER_URL: http://localhost:8181/realms/elite-maintenance-docs
+      OAUTH2_PROXY_OIDC_ISSUER_URL: http://localhost:8181/realms/elite-csp
       OAUTH2_PROXY_SKIP_OIDC_DISCOVERY: "true"
-      OAUTH2_PROXY_LOGIN_URL: http://localhost:8181/realms/elite-maintenance-docs/protocol/openid-connect/auth
-      OAUTH2_PROXY_REDEEM_URL: http://keycloak:8080/realms/elite-maintenance-docs/protocol/openid-connect/token
-      OAUTH2_PROXY_OIDC_JWKS_URL: http://keycloak:8080/realms/elite-maintenance-docs/protocol/openid-connect/certs
-      OAUTH2_PROXY_PROFILE_URL: http://keycloak:8080/realms/elite-maintenance-docs/protocol/openid-connect/userinfo
-      OAUTH2_PROXY_VALIDATE_URL: http://keycloak:8080/realms/elite-maintenance-docs/protocol/openid-connect/userinfo
+      OAUTH2_PROXY_LOGIN_URL: http://localhost:8181/realms/elite-csp/protocol/openid-connect/auth
+      OAUTH2_PROXY_REDEEM_URL: http://keycloak:8080/realms/elite-csp/protocol/openid-connect/token
+      OAUTH2_PROXY_OIDC_JWKS_URL: http://keycloak:8080/realms/elite-csp/protocol/openid-connect/certs
+      OAUTH2_PROXY_PROFILE_URL: http://keycloak:8080/realms/elite-csp/protocol/openid-connect/userinfo
+      OAUTH2_PROXY_VALIDATE_URL: http://keycloak:8080/realms/elite-csp/protocol/openid-connect/userinfo
       # La déconnexion ferme aussi la session Keycloak, sans quoi la reconnexion serait silencieuse.
-      OAUTH2_PROXY_BACKEND_LOGOUT_URL: http://keycloak:8080/realms/elite-maintenance-docs/protocol/openid-connect/logout?id_token_hint={id_token}
+      OAUTH2_PROXY_BACKEND_LOGOUT_URL: http://keycloak:8080/realms/elite-csp/protocol/openid-connect/logout?id_token_hint={id_token}
       OAUTH2_PROXY_OIDC_GROUPS_CLAIM: groups
       # X-Auth-Request-Email sur /oauth2/auth : nginx journalise qui lit.
       OAUTH2_PROXY_SET_XAUTHREQUEST: "true"

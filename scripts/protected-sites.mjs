@@ -7,13 +7,14 @@
 //   node scripts/protected-sites.mjs start <id>   sert une section en développement (rechargement à chaud)
 //   node scripts/protected-sites.mjs nginx        n'écrit que le bloc nginx
 //
-// Le bloc nginx : une location par section, fermée par auth_request vers oauth2-proxy, qui n'admet que les
-// groupes de la section. oauth2-proxy écoute sur 127.0.0.1:4180, à côté de nginx (même pod, ou
+// Le bloc nginx : une location par section, fermée par auth_request vers njs (docs-authz.js), qui demande à
+// oauth2-proxy les rôles et les groupes de la personne et applique la règle de la section (rôle ET groupe,
+// ou internal_users). oauth2-proxy écoute sur 127.0.0.1:4180, à côté de nginx (même pod, ou
 // network_mode: service:docs en local) : sans lui, l'autorisation échoue et la section reste fermée.
 import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import {protectedSections, ROOT} from './protected-sections.mjs';
+import {protectedSections, ROLES, ROOT} from './protected-sections.mjs';
 
 const BUILD = path.join(ROOT, 'build');
 const NGINX_OUT = path.join(ROOT, '.generated', 'protected-locations.conf');
@@ -30,22 +31,20 @@ function docusaurus(args, section) {
 
 function writeNginx(sections) {
   const blocks = sections.map((s) => `
-# ${s.title} -- groupes ${s.groups.join(', ')}
+# ${s.title} -- ${s.role ? `rôle ${s.role} et groupe ${s.group}, ou ` : ''}rôle ${ROLES.internal}
 location = /_auth/${s.id} {
     internal;
-    proxy_pass http://127.0.0.1:4180/oauth2/auth?allowed_groups=${s.groups.join(',')};
-    proxy_pass_request_body off;
-    proxy_set_header Content-Length "";
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-Host $host;
-    proxy_set_header X-Forwarded-Uri $request_uri;
+    # La règle de la section, lue par docs-authz.js : vide pour la section interne (internal_users seul).
+    set $elite_section_role "${s.role ?? ''}";
+    set $elite_section_group "${s.group ?? ''}";
+    js_content authz.check;
 }
 
 location ^~ ${s.baseUrl} {
     auth_request /_auth/${s.id};
     # Qui lit : le courriel du compte, dans le journal d'accès (user.email, nginx.conf).
-    auth_request_set $elite_docs_user $upstream_http_x_auth_request_email;
-    # 401 : pas de session -> la connexion, qui ramène ici. 403 : pas le bon groupe -> accès refusé.
+    auth_request_set $elite_docs_user $sent_http_x_auth_request_email;
+    # 401 : pas de session -> la connexion, qui ramène ici. 403 : pas le bon rôle ou groupe -> accès refusé.
     error_page 401 = @oauth2_sign_in;
     error_page 403 /access-denied;
     # oauth2-proxy injoignable (pas encore déployé, ou en panne) : l'autorisation échoue en 500. La section
