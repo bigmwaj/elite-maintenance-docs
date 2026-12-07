@@ -1,0 +1,13 @@
+{{- /* The services' rule (elite-maintenance-common's common.pdb): one pod kept up through a drain, and only
+       beyond one replica -- with one, minAvailable 1 would block every drain and protect nothing. */}}
+{{- if gt (int .Values.replicaCount) 1 }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Values.deploymentName }}-pdb
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: {{ .Values.appLabel }}
+{{- end }}

@@ -1,0 +1,30 @@
+{
+  "title": {
+    "message": "Elite Maintenance",
+    "description": "The title in the navbar"
+  },
+  "logo.alt": {
+    "message": "Elite CSP",
+    "description": "The alt text of navbar logo"
+  },
+  "item.label.Documentation": {
+    "message": "Documentation",
+    "description": "Navbar item with label Documentation"
+  },
+  "item.label.Reprocessing": {
+    "message": "Retraitement",
+    "description": "Navbar item with label Reprocessing"
+  },
+  "item.label.Dispatch": {
+    "message": "Mise à disposition",
+    "description": "Navbar item with label Dispatch"
+  },
+  "item.label.Scenarios": {
+    "message": "Scénarios",
+    "description": "Navbar item with label Scenarios"
+  },
+  "item.label.Glossary": {
+    "message": "Glossaire",
+    "description": "Navbar item with label Glossary"
+  }
+}

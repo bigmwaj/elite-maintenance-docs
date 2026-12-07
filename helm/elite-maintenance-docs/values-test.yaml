@@ -1,0 +1,5 @@
+# test (staging) : derrière l'ingress du cluster. Renseigner l'hôte et la classe de l'ingress.
+ingress:
+  enabled: false
+  # className: nginx
+  # host: docs.test.example.com

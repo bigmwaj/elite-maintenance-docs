@@ -1,0 +1,5 @@
+# dev : Docker Desktop ou un cluster de développement. Un LoadBalancer sur le port 3000, le port du
+# serveur de développement Docusaurus : http://localhost:3000.
+service:
+  type: LoadBalancer
+  port: 3000

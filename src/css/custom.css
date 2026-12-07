@@ -1,0 +1,124 @@
+/**
+ * Charte graphique Elite CSP.
+ *
+ * La couleur de la charte est #AC5055, le rouge du logo. Les tons ci-dessous sont ceux de la palette
+ * primaire de l'application (frontend/src/styles/_variables.scss, générée depuis #AC5055) : le site et
+ * l'application portent exactement les mêmes rouges. Police : Roboto, comme l'application.
+ */
+
+:root {
+  --elite-brand-10: #40000a;
+  --elite-brand-20: #5e151d;
+  --elite-brand-30: #7c2b32;
+  --elite-brand-40: #9a4248;
+  --elite-brand-50: #b95a5f;
+  --elite-brand-60: #d87377;
+  --elite-brand-70: #f88c90;
+  --elite-brand-80: #ffb3b4;
+  --elite-brand-90: #ffdad9;
+  --elite-brand-95: #ffedec;
+  --elite-brand-98: #fff8f7;
+  --elite-accent: #9a7010;
+
+  --ifm-color-primary: #ac5055;
+  --ifm-color-primary-dark: #9a4248;
+  --ifm-color-primary-darker: #8b3b41;
+  --ifm-color-primary-darkest: #7c2b32;
+  --ifm-color-primary-light: #b95a5f;
+  --ifm-color-primary-lighter: #c4686d;
+  --ifm-color-primary-lightest: #d87377;
+
+  /* Les signaux d'état de l'application : l'erreur reste nettement plus sombre que la marque, et
+     l'avertissement est ambre, jamais un second rouge. */
+  --ifm-color-danger: #b3261e;
+  --ifm-color-warning: #b26a00;
+  --ifm-color-success: #1e7a52;
+  --ifm-color-info: #1565c0;
+
+  --ifm-font-family-base: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  --ifm-heading-font-family: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  --ifm-heading-font-weight: 500;
+  --ifm-code-font-size: 92%;
+  --ifm-navbar-height: 3.75rem;
+  --docusaurus-highlighted-code-line-bg: rgba(172, 80, 85, 0.1);
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #f88c90;
+  --ifm-color-primary-dark: #f7767b;
+  --ifm-color-primary-darker: #f66a70;
+  --ifm-color-primary-darkest: #d87377;
+  --ifm-color-primary-light: #f9a2a5;
+  --ifm-color-primary-lighter: #ffb3b4;
+  --ifm-color-primary-lightest: #ffdad9;
+  --docusaurus-highlighted-code-line-bg: rgba(248, 140, 144, 0.15);
+}
+
+/* Barre de navigation : un liseré à la couleur de la charte. */
+.navbar {
+  border-bottom: 3px solid var(--elite-brand-40);
+}
+
+.navbar__title {
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.footer--dark {
+  --ifm-footer-background-color: var(--elite-brand-10);
+}
+
+/* Libellés d'écran : un bouton, un onglet, un menu tels qu'ils apparaissent dans l'application. */
+.ui {
+  display: inline-block;
+  padding: 0 0.4em;
+  border: 1px solid var(--elite-brand-80);
+  border-radius: 4px;
+  background: var(--elite-brand-95);
+  color: var(--elite-brand-20);
+  font-size: 0.9em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+[data-theme='dark'] .ui {
+  background: var(--elite-brand-20);
+  border-color: var(--elite-brand-40);
+  color: var(--elite-brand-90);
+}
+
+/* Statuts : la même pastille partout. */
+.statut {
+  display: inline-block;
+  padding: 0 0.55em;
+  border-radius: 999px;
+  background: #eceff1;
+  color: #263238;
+  font-size: 0.85em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+[data-theme='dark'] .statut {
+  background: #37474f;
+  color: #eceff1;
+}
+
+/* Tableaux plus lisibles dans les pages de référence. */
+.markdown table {
+  display: table;
+  width: 100%;
+}
+
+.markdown table th {
+  background: var(--elite-brand-95);
+}
+
+[data-theme='dark'] .markdown table th {
+  background: var(--elite-brand-20);
+}
+
+/* Diagrammes Mermaid centrés. */
+.docusaurus-mermaid-container {
+  text-align: center;
+}

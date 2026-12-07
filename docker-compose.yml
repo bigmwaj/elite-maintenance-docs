@@ -1,0 +1,22 @@
+services:
+  docs:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: elite-maintenance-docs
+    command: npm start -- --host 0.0.0.0
+    ports:
+      - "3000:3000"
+    volumes:
+      # Bind mount the project for hot reload...
+      - .:/app
+      # ...but keep node_modules from the image (named volume shadows the bind mount).
+      - node_modules:/app/node_modules
+    environment:
+      # Polling makes hot reload reliable on Windows bind mounts.
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
+    restart: unless-stopped
+
+volumes:
+  node_modules:

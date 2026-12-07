@@ -1,0 +1,90 @@
+{
+ "schemaVersion": 1,
+ "generatedAt": "2026-12-07T00:00:00.000Z",
+ "pages": [
+  {
+   "lang": "en",
+   "path": "/docs/",
+   "title": "Welcome to Elite Maintenance",
+   "description": "Elite Maintenance, the hospital reprocessing platform — what this documentation contains and where to start for your job.",
+   "sections": [
+    {
+     "title": "Where to start",
+     "anchor": "where-to-start"
+    },
+    {
+     "title": "How this documentation is organized",
+     "anchor": "how-this-documentation-is-organized"
+    },
+    {
+     "title": "Need help?",
+     "anchor": "need-help"
+    }
+   ],
+   "text": "Welcome On this page Welcome to Elite Maintenance Elite Maintenance is the hospital reprocessing platform. It follows the hospital's surgical instruments and kits throughout their life: from the operating room that uses them, to the reprocessing unit that cleans and reassembles them, to the store room that makes them available again for the next procedure. Designed for reprocessing. Ready for main…"
+  },
+  {
+   "lang": "en",
+   "path": "/docs/reprocessing/notices",
+   "title": "Reprocessing notices",
+   "description": "Report that instruments in a store room need reprocessing, attach them to the collecting reprocessing order or close them without action.",
+   "sections": [
+    {
+     "title": "Before you start",
+     "anchor": "before-you-start"
+    },
+    {
+     "title": "Issue a notice by hand",
+     "anchor": "issue-a-notice-by-hand"
+    },
+    {
+     "title": "The three origins of a notice",
+     "anchor": "the-three-origins-of-a-notice"
+    }
+   ],
+   "text": "Reprocessing Reprocessing notices On this page Reprocessing notices In the OR, the morning's surgery is over and the trays are in the return store room. Someone has to let the MDRD know. In the platform, that message is a reprocessing notice : it says \"the instruments in this store room need reprocessing\". The MDRD sees it in its list, opens or feeds a reprocessing order, and the notice is attache…"
+  },
+  {
+   "lang": "fr",
+   "path": "/fr/docs/",
+   "title": "Bienvenue dans Elite Maintenance",
+   "description": "Elite Maintenance, la plateforme du retraitement hospitalier — ce que contient cette documentation et par où commencer selon votre métier.",
+   "sections": [
+    {
+     "title": "Par où commencer",
+     "anchor": "par-où-commencer"
+    },
+    {
+     "title": "Comment cette documentation est organisée",
+     "anchor": "comment-cette-documentation-est-organisée"
+    },
+    {
+     "title": "Besoin d'aide ?",
+     "anchor": "besoin-daide-"
+    }
+   ],
+   "text": "Bienvenue Sur cette page Bienvenue dans Elite Maintenance Elite Maintenance est la plateforme du retraitement hospitalier. Elle suit les instruments et les kits chirurgicaux de l'hôpital tout au long de leur vie : du bloc opératoire qui les utilise, à l'unité de retraitement qui les nettoie et les reconstitue, jusqu'au magasin qui les remet à disposition pour la prochaine intervention. Conçue pour…"
+  },
+  {
+   "lang": "fr",
+   "path": "/fr/docs/retraitement/avis",
+   "title": "Les avis de retraitement",
+   "description": "Signaler que des instruments d'un magasin doivent être retraités, les rattacher à la prise en charge en collecte ou les fermer sans suite.",
+   "sections": [
+    {
+     "title": "Avant de commencer",
+     "anchor": "avant-de-commencer"
+    },
+    {
+     "title": "Émettre un avis à la main",
+     "anchor": "émettre-un-avis-à-la-main"
+    },
+    {
+     "title": "Les trois origines d'un avis",
+     "anchor": "les-trois-origines-dun-avis"
+    }
+   ],
+   "text": "Retraitement Les avis de retraitement Sur cette page Les avis de retraitement Au bloc, la chirurgie de la matinée est finie et les plateaux sont dans le magasin de reprise. Quelqu'un doit prévenir l'URDM. Dans la plateforme, ce message est un avis de retraitement : il dit « les instruments de ce magasin doivent être retraités ». L'URDM le voit dans sa liste, ouvre ou alimente une prise en charge, …"
+  }
+ ]
+}

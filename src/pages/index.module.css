@@ -1,0 +1,152 @@
+/* Page d'accueil — charte Elite CSP (#AC5055). */
+
+.hero {
+  padding: 4rem 0 3.5rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--elite-brand-30) 0%, #ac5055 55%, var(--elite-brand-50) 100%);
+}
+
+.heroInner {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.heroLogo {
+  flex: none;
+  width: 120px;
+  height: 120px;
+  filter: drop-shadow(0 6px 16px rgba(64, 0, 10, 0.35));
+}
+
+.heroKicker {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.8rem;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.heroTitle {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 2.75rem;
+  font-weight: 500;
+  color: #fff;
+}
+
+.heroTagline {
+  margin: 0 0 1rem;
+  font-size: 1.35rem;
+  font-weight: 300;
+}
+
+.heroText {
+  max-width: 40rem;
+  margin: 0 0 1.75rem;
+  opacity: 0.92;
+}
+
+.heroButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.heroGhost {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.8);
+}
+
+.heroGhost:hover {
+  color: var(--elite-brand-30);
+  background: #fff;
+}
+
+.sectionTitle {
+  margin-bottom: 1.25rem;
+  font-weight: 500;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 10px;
+  color: inherit;
+  background: var(--ifm-background-surface-color);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.card:hover {
+  color: inherit;
+  text-decoration: none;
+  border-color: var(--ifm-color-primary);
+  box-shadow: 0 6px 18px rgba(124, 43, 50, 0.12);
+  transform: translateY(-2px);
+}
+
+.cardCore {
+  border-top: 4px solid #ac5055;
+}
+
+.cardTitle {
+  margin-bottom: 0.5rem;
+  color: var(--ifm-color-primary);
+}
+
+.cardText {
+  flex: 1;
+  margin-bottom: 1rem;
+}
+
+.cardMore {
+  font-weight: 500;
+  color: var(--ifm-color-primary);
+}
+
+.startBand {
+  margin-top: 1rem;
+  padding: 2.5rem 0 3rem;
+  background: var(--elite-brand-98);
+}
+
+[data-theme='dark'] .startBand {
+  background: var(--elite-brand-10);
+}
+
+.startList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.startList a {
+  font-weight: 500;
+}
+
+@media screen and (max-width: 996px) {
+  .heroInner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .heroTitle {
+    font-size: 2.1rem;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

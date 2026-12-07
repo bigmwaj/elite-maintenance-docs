@@ -1,0 +1,47 @@
+# Valeurs par défaut du site de documentation. Chaque environnement les complète par son fichier
+# values-<env>.yaml (dev, test, prod), que docs.yml passe avec -f.
+deploymentName: docs-deployment
+appLabel: docs
+serviceName: docs
+
+global:
+  # Le secret de tirage que docs.yml (et deploy.yml, dans le dépôt de la plateforme) créent dans le namespace.
+  imagePullSecret: dockerhub-secret
+  imagePullPolicy: ""
+
+replicaCount: 1
+
+image:
+  # Le dépôt de toutes les images de la plateforme ; l'image porte le préfixe docs-
+  # (docs-sha-<court>, docs-latest), comme frontend-* et les services.
+  repository: docker.io/bigmwaj/elite-maintenance
+  component: docs
+  # Mutable par défaut ; docs.yml passe toujours le tag immuable publié par la CI (sha-<court>).
+  tag: latest
+
+# nginx tourne sans privilèges (uid 101) et ne peut écouter sous 1024.
+containerPort: 8080
+
+service:
+  # ClusterIP par défaut : un Ingress (ci-dessous) ou l'environnement décide de l'accès.
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+# Des fichiers statiques : peu de ressources.
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    cpu: 250m
+    memory: 96Mi
+
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  annotations: {}
+  # - secretName: elite-maintenance-docs-tls
+  #   hosts: [docs.example.com]
+  tls: []

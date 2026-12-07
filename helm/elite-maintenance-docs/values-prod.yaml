@@ -1,0 +1,11 @@
+# prod : deux répliques (un budget de perturbation s'applique au-delà d'une) derrière l'ingress, en TLS.
+replicaCount: 2
+ingress:
+  enabled: false
+  # className: nginx
+  # host: docs.elite-maintenance.ca
+  # annotations:
+  #   cert-manager.io/cluster-issuer: letsencrypt
+  # tls:
+  #   - secretName: elite-maintenance-docs-tls
+  #     hosts: [docs.elite-maintenance.ca]

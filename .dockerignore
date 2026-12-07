@@ -1,0 +1,15 @@
+node_modules
+build
+.docusaurus
+.cache-loader
+.git
+README.md
+GUIDE-REDACTION.md
+Dockerfile.dev
+docker-compose.yml
+.generated
+keycloak
+docker-compose.protected.yml
+helm
+.github
+adr

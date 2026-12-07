@@ -1,0 +1,186 @@
+name: docs
+
+# Le site de documentation (Docusaurus) : construit et vérifié, puis son image, puis son déploiement sur
+# Kubernetes.
+#
+# - Pull request : le site est construit (un lien cassé ou une erreur MDX échoue), le chart est vérifié,
+#   l'image est construite et analysée, mais pas publiée.
+# - Push sur main : de même, et l'image est publiée comme celles de la plateforme --
+#   docker.io/<namespace>/elite-maintenance:docs-sha-<court>, docs-main et docs-latest
+#   (docker-build.yml). Avec la variable de dépôt DOCS_AUTO_DEPLOY_DEV = true, elle est en plus
+#   déployée en dev.
+# - Lancement manuel : choisissez l'environnement ; le tag déployé est celui de ce commit, sauf si vous
+#   en donnez un autre.
+#
+# Le déploiement est une release Helm à part, elite-maintenance-docs (helm/elite-maintenance-docs), dans
+# le namespace de l'environnement de la plateforme : publier la documentation ne touche jamais à la release
+# elite-maintenance de la plateforme, et inversement.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      target_environment:
+        description: Environnement où déployer (none = construire et publier l'image seulement)
+        type: choice
+        required: true
+        default: dev
+        options:
+          - none
+          - dev
+          - staging
+          - prod
+      image_tag:
+        description: "Tag à déployer, ex. sha-1a2b3c4 (vide = ce commit)"
+        type: string
+        required: false
+        default: ''
+
+concurrency:
+  group: docs-${{ github.ref }}-${{ inputs.target_environment || 'auto' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Le site et le chart, avant toute image : `npm run build` échoue sur un lien interne cassé
+  # (onBrokenLinks: throw) ou une page MDX invalide.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Build the site
+        run: npm run build
+      - name: Install Helm
+        uses: azure/setup-helm@v5
+        with:
+          version: v4.1.4
+      - name: Lint the Helm chart
+        working-directory: helm/elite-maintenance-docs
+        run: |
+          for env in dev test prod; do
+            helm lint . -f "values-${env}.yaml"
+            helm template docs . -f "values-${env}.yaml" --set image.tag=sha-0000000 > /dev/null
+          done
+
+  # L'image, construite, analysée (Trivy) et publiée exactement comme celles de la plateforme. La
+  # construction du site a lieu dans le Dockerfile (multi-étapes) : rien à préparer sur le runner.
+  image:
+    needs: build
+    uses: ./.github/workflows/docker-build.yml
+    secrets: inherit
+    with:
+      image_name: docs
+      context: .
+      file: Dockerfile
+      push: ${{ github.event_name != 'pull_request' }}
+
+  deploy:
+    needs: image
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.target_environment != 'none') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DOCS_AUTO_DEPLOY_DEV == 'true')
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target_environment || 'dev' }}
+    env:
+      TARGET_ENV: ${{ inputs.target_environment || 'dev' }}
+      IMAGE_TAG: ${{ inputs.image_tag }}
+      IMAGE_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE || github.repository_owner }}
+      HELM_RELEASE: elite-maintenance-docs
+      HELM_CHART: helm/elite-maintenance-docs
+    steps:
+      - uses: actions/checkout@v7
+
+      # Le namespace est celui de l'environnement de la plateforme (son deploy.yml) ; staging utilise les
+      # valeurs de test.
+      - name: Resolve environment
+        shell: bash
+        run: |
+          case "${TARGET_ENV}" in
+            dev)     values=values-dev.yaml;  namespace=elite-maintenance-dev ;;
+            staging) values=values-test.yaml; namespace=elite-maintenance-test ;;
+            prod)    values=values-prod.yaml; namespace=elite-maintenance-prod ;;
+            *) echo "Unknown environment '${TARGET_ENV}'"; exit 1 ;;
+          esac
+          echo "HELM_VALUES=${HELM_CHART}/${values}" >> "${GITHUB_ENV}"
+          echo "K8S_NAMESPACE=${namespace}" >> "${GITHUB_ENV}"
+
+      - name: Resolve image
+        shell: bash
+        run: |
+          namespace="${IMAGE_NAMESPACE,,}"
+          if [[ ! "${namespace}" =~ ^[a-z0-9]+([._-][a-z0-9]+)*$ ]]; then
+            echo "Invalid Docker Hub namespace: '${namespace}'. Set repository variable DOCKERHUB_NAMESPACE."; exit 1
+          fi
+          tag="${IMAGE_TAG}"
+          if [ -z "${tag}" ]; then tag="sha-${GITHUB_SHA:0:7}"; fi
+          if [[ ! "${tag}" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]]; then
+            echo "Invalid image tag: '${tag}'"; exit 1
+          fi
+          echo "IMAGE_REPOSITORY=docker.io/${namespace}/elite-maintenance" >> "${GITHUB_ENV}"
+          echo "IMAGE_TAG=${tag}" >> "${GITHUB_ENV}"
+          echo "Deploying docs-${tag} to ${TARGET_ENV}"
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          registry: docker.io
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Une image absente se verrait sinon en ImagePullBackOff, la release déjà modifiée.
+      - name: Verify the image exists
+        shell: bash
+        run: |
+          if ! docker buildx imagetools inspect "${IMAGE_REPOSITORY}:docs-${IMAGE_TAG}" > /dev/null 2>&1; then
+            echo "${IMAGE_REPOSITORY}:docs-${IMAGE_TAG} is not in the registry: nothing was deployed."; exit 1
+          fi
+
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Configure kube context
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG_B64 }}
+        run: |
+          mkdir -p "${HOME}/.kube"
+          echo "${KUBECONFIG_B64}" | base64 --decode > "${HOME}/.kube/config"
+
+      - name: Install Helm
+        uses: azure/setup-helm@v5
+        with:
+          version: v4.1.4
+
+      # Le namespace et le secret de tirage, appliqués (un jeton renouvelé arrive au prochain déploiement).
+      - name: Prepare namespace and pull secret
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          kubectl create namespace "${K8S_NAMESPACE}" --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create secret docker-registry dockerhub-secret \
+            --docker-server=https://index.docker.io/v1/ \
+            --docker-username="${DOCKERHUB_USERNAME}" \
+            --docker-password="${DOCKERHUB_TOKEN}" \
+            --namespace "${K8S_NAMESPACE}" --dry-run=client -o yaml | kubectl apply -f -
+
+      # --reset-values : rien n'est hérité d'un --set précédent. --wait=watcher attend que les pods soient
+      # prêts ; un échec ramène la release à sa version précédente.
+      - name: Deploy
+        run: |
+          helm upgrade --install "${HELM_RELEASE}" "${HELM_CHART}" \
+            --namespace "${K8S_NAMESPACE}" \
+            -f "${HELM_VALUES}" \
+            --set "image.repository=${IMAGE_REPOSITORY}" \
+            --set "image.tag=${IMAGE_TAG}" \
+            --reset-values --wait=watcher --rollback-on-failure --timeout 5m
+          helm history "${HELM_RELEASE}" --namespace "${K8S_NAMESPACE}" --max 3

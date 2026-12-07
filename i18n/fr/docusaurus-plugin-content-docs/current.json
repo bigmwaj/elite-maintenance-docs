@@ -1,0 +1,46 @@
+{
+  "version.label": {
+    "message": "Next",
+    "description": "The label for version current"
+  },
+  "sidebar.docsSidebar.category.Discover the platform": {
+    "message": "Découvrir la plateforme",
+    "description": "The label for category 'Discover the platform' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.Get started": {
+    "message": "Prendre en main",
+    "description": "The label for category 'Get started' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.Reprocessing": {
+    "message": "Retraitement",
+    "description": "The label for category 'Reprocessing' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.Dispatch": {
+    "message": "Mise à disposition",
+    "description": "The label for category 'Dispatch' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.Instruments and stock": {
+    "message": "Instruments et stock",
+    "description": "The label for category 'Instruments and stock' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.Equipment maintenance": {
+    "message": "Maintenance des équipements",
+    "description": "The label for category 'Equipment maintenance' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.Procurement": {
+    "message": "Approvisionnement",
+    "description": "The label for category 'Procurement' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.Administration": {
+    "message": "Administration",
+    "description": "The label for category 'Administration' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.Commissioning": {
+    "message": "Mettre en service",
+    "description": "The label for category 'Commissioning' in sidebar 'docsSidebar'"
+  },
+  "sidebar.docsSidebar.category.Scenarios": {
+    "message": "Scénarios",
+    "description": "The label for category 'Scenarios' in sidebar 'docsSidebar'"
+  }
+}

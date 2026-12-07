@@ -1,0 +1,8 @@
+{
+  "label": "Discover the platform",
+  "position": 2,
+  "link": {
+    "type": "doc",
+    "id": "decouvrir/index"
+  }
+}

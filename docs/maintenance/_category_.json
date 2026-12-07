@@ -1,0 +1,8 @@
+{
+  "label": "Equipment maintenance",
+  "position": 7,
+  "link": {
+    "type": "doc",
+    "id": "maintenance/index"
+  }
+}

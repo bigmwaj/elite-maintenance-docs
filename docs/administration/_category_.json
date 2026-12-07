@@ -1,0 +1,8 @@
+{
+  "label": "Administration",
+  "position": 10,
+  "link": {
+    "type": "doc",
+    "id": "administration/index"
+  }
+}

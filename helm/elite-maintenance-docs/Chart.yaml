@@ -1,0 +1,12 @@
+apiVersion: v2
+name: elite-maintenance-docs
+description: Le site de documentation d'Elite Maintenance (Docusaurus servi par nginx)
+
+# Un chart autonome, déployé dans sa propre release (elite-maintenance-docs), dans le namespace de
+# l'environnement (elite-maintenance-<dev|test|prod>) : publier la documentation ne touche jamais à la
+# release elite-maintenance de la plateforme, et inversement. Déployé par .github/workflows/docs.yml.
+type: application
+
+version: 0.1.0
+
+appVersion: "1.0.0"
