@@ -48,6 +48,10 @@ location ^~ ${s.baseUrl} {
     # 401 : pas de session -> la connexion, qui ramène ici. 403 : pas le bon groupe -> accès refusé.
     error_page 401 = @oauth2_sign_in;
     error_page 403 /access-denied;
+    # oauth2-proxy injoignable (pas encore déployé, ou en panne) : l'autorisation échoue en 500. La section
+    # reste fermée, avec la page d'accès refusé plutôt qu'une erreur brute ; 503 pour que la supervision
+    # voie une panne, pas un refus.
+    error_page 500 502 503 504 =503 /access-denied;
     # Ni cache partagé, ni indexation, ni copie dans un cache de navigateur après la déconnexion.
     include /etc/nginx/snippets/security-headers.conf;
     add_header Cache-Control "private, no-store" always;
