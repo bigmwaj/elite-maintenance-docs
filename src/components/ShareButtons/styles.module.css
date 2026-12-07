@@ -1,4 +1,4 @@
-/* « Partager cette page » : discret, aux couleurs de la charte, sous le contenu de la page. */
+/* « Partager cette page » : des icônes rondes, discrètes, aux couleurs de la charte. */
 .share {
   margin-top: 2.5rem;
   padding-top: 1rem;
@@ -21,17 +21,20 @@
   list-style: none;
 }
 
+/* 40 px : une cible confortable au doigt. */
 .button {
-  display: inline-block;
-  padding: 0.3rem 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
   border: 1px solid var(--ifm-color-primary);
-  border-radius: 999px;
+  border-radius: 50%;
   background: transparent;
   color: var(--ifm-color-primary);
-  font: inherit;
-  font-size: 0.85rem;
-  line-height: 1.4;
   cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
 }
 
 .button:hover,
@@ -39,4 +42,9 @@
   background: var(--ifm-color-primary);
   color: var(--ifm-background-color);
   text-decoration: none;
+}
+
+.icon {
+  width: 1.1rem;
+  height: 1.1rem;
 }

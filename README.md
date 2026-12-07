@@ -40,7 +40,7 @@ adr/                        Les décisions propres au site (ADR-018 : les sectio
 src/pages/index.js          La page d'accueil
 src/pages/access-denied.js  La page « Accès refusé » des sections protégées
 protected/                  Les sections protégées (Interne, Client, Partenaire), voir plus bas
-src/components/ShareButtons « Partager cette page » au bas des pages publiques, voir plus bas
+src/components/ShareButtons « Partager cette page » (icônes), pages de doc publiques et accueil
 src/theme/DocItem/Footer    Le pied de page des pages de doc, qui l'affiche
 src/css/custom.css          La charte (couleurs, police, libellés .ui et .statut)
 static/img/                 Logo Elite CSP (SVG), favicon, image de partage (social-card.png)
@@ -183,10 +183,12 @@ propre realm et ses propres secrets (à préparer avec le go-live, comme le side
 
 ## Partager une page sur les réseaux sociaux
 
-Au bas de chaque page de documentation **publique**, la rangée « Partager cette page » propose LinkedIn,
-Facebook, X, Bluesky, Reddit, WhatsApp, le courriel, « Partager… » (le partage du système, affiché seulement
-si le navigateur l'offre, sur mobile surtout) et « Copier le lien ». Elle n'apparaît jamais dans une section
-protégée (`src/components/ShareButtons`).
+Au bas de chaque page de documentation **publique** et de la **page d'accueil**, la rangée « Partager
+cette page » propose des icônes : LinkedIn, Facebook, X, Bluesky, Reddit, WhatsApp, le courriel,
+« Partager… » (le partage du système, affiché seulement si le navigateur l'offre, sur mobile surtout) et
+« Copier le lien ». Le nom de chaque réseau s'affiche au survol (`title`) et est lu par les lecteurs d'écran
+(`aria-label`). Les icônes sont les tracés de Font Awesome Free (CC BY 4.0), copiés dans
+`src/components/ShareButtons/icons.js`. La rangée n'apparaît jamais dans une section protégée.
 
 **De simples liens, pas de widget.** Chaque bouton ouvre l'adresse de partage de la plateforme avec
 l'adresse de la page : aucun script tiers (la CSP de `nginx-security-headers.conf` reste inchangée), aucun

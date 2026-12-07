@@ -4,6 +4,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
+import ShareButtons from '@site/src/components/ShareButtons';
 
 import styles from './index.module.css';
 
@@ -98,9 +99,12 @@ export default function Home() {
   const {siteConfig} = useDocusaurusContext();
   const logo = useBaseUrl('/img/logo-elite-csp.svg');
   const docUrl = useDocUrl();
+  // L'adresse de l'accueil dans la langue construite (/ ou /fr/), pour « Partager cette page ».
+  const homeUrl = useBaseUrl('/');
+  const metaTitle = translate({id: 'home.meta.title', message: 'The hospital reprocessing platform'});
   return (
     <Layout
-      title={translate({id: 'home.meta.title', message: 'The hospital reprocessing platform'})}
+      title={metaTitle}
       description={translate({
         id: 'home.meta.description',
         message: 'Documentation of Elite Maintenance, the hospital reprocessing platform: instrument reprocessing, dispatch, stock, and by extension maintenance.',
@@ -168,6 +172,10 @@ export default function Home() {
             </ul>
           </div>
         </section>
+
+        <div className="container margin-bottom--xl">
+          <ShareButtons path={homeUrl} title={`${siteConfig.title} — ${metaTitle}`} />
+        </div>
       </main>
     </Layout>
   );
