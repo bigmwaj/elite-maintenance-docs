@@ -14,7 +14,7 @@ A static Docusaurus build cannot be partly protected by filtering paths: the con
 `/assets/js/*.js` chunks, every page's menu lists the titles of every page, and the sitemap and the AI assistant's
 index (`ai-agent-index.json`, ADR-017) list them too.
 
-## Decision
+## Initial decision
 **One Docusaurus build per audience.** `protected/sections.json` lists the sections (`internal`, `client` + code,
 `partner` + code, title, one language). `docusaurus.config.js` builds the public site by default and, with
 `SITE=<id>`, one section alone: its pages (`protected/<path>/`) under its own `baseUrl` (`/internal/`,
