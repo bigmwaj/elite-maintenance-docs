@@ -1,0 +1,8 @@
+{
+  "label": "RPR — Retraitement",
+  "position": 8,
+  "link": {
+    "type": "doc",
+    "id": "specs/reprocessing-service/index"
+  }
+}

@@ -18,6 +18,7 @@ import {protectedSections, ROLES, ROOT} from './protected-sections.mjs';
 
 const BUILD = path.join(ROOT, 'build');
 const NGINX_OUT = path.join(ROOT, '.generated', 'protected-locations.conf');
+const SECTIONS_OUT = path.join(ROOT, '.generated', 'protected-sections.json');
 const DOCUSAURUS = path.join(ROOT, 'node_modules', '@docusaurus', 'core', 'bin', 'docusaurus.mjs');
 
 function docusaurus(args, section) {
@@ -66,6 +67,11 @@ ${blocks}`;
   fs.mkdirSync(path.dirname(NGINX_OUT), {recursive: true});
   fs.writeFileSync(NGINX_OUT, conf);
   console.log(`[protected] bloc nginx de ${sections.length} section(s) écrit dans ${path.relative(ROOT, NGINX_OUT)}`);
+  // La liste lue par /_elite/session (docs-authz.js) pour le menu d'accès de l'en-tête. Hors de build/ :
+  // l'image la copie à côté du script njs, jamais dans le site public.
+  const list = sections.map(({id, kind, code, title, baseUrl, role, group}) => ({id, kind, code: code ?? null, title, baseUrl, role, group}));
+  fs.writeFileSync(SECTIONS_OUT, `${JSON.stringify(list, null, 2)}\n`);
+  console.log(`[protected] liste des sections écrite dans ${path.relative(ROOT, SECTIONS_OUT)}`);
 }
 
 // Le site public ne doit rien contenir d'une section : ni ses fichiers sources (Docusaurus écrit

@@ -1,0 +1,8 @@
+{
+  "label": "DSA — Mise à disposition avancée",
+  "position": 10,
+  "link": {
+    "type": "doc",
+    "id": "specs/advanced-dispatch-service/index"
+  }
+}

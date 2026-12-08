@@ -1,0 +1,8 @@
+{
+  "label": "PLT — Plateforme",
+  "position": 1,
+  "link": {
+    "type": "doc",
+    "id": "specs/platform-service/index"
+  }
+}

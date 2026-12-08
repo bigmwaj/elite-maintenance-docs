@@ -1,0 +1,8 @@
+{
+  "label": "PRC — Achats",
+  "position": 3,
+  "link": {
+    "type": "doc",
+    "id": "specs/procurement-service/index"
+  }
+}

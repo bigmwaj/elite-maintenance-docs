@@ -1,0 +1,8 @@
+{
+  "label": "SYS — Système",
+  "position": 9,
+  "link": {
+    "type": "doc",
+    "id": "specs/system-service/index"
+  }
+}

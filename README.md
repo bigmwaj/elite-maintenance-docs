@@ -39,6 +39,7 @@ adr/                        Les décisions propres au site (ADR-018 : les sectio
 .github/workflows/          docs.yml (construction, image, déploiement), docker-build.yml (l'image)
 src/pages/index.js          La page d'accueil
 src/pages/access-denied.js  La page « Accès refusé » des sections protégées
+src/components/AccessMenu/  Le menu d'accès de l'en-tête : connexion, Interne, Clients, Partenaires, compte
 protected/                  Les sections protégées (Interne, Client, Partenaire), voir plus bas
 src/components/ShareButtons « Partager cette page » (icônes), pages de doc publiques et accueil
 src/theme/DocItem/Footer    Le pied de page des pages de doc, qui l'affiche
@@ -126,6 +127,10 @@ docker compose down
     --from-literal=cookie-secret="$(openssl rand -hex 16)"
   ```
 
+  Sur un Keycloak de dev neuf, `node scripts/keycloak-dev-setup.mjs` fait tout cela d'un coup : rôles,
+  groupes, client `docs-oauth2-proxy` (avec un nouveau secret à chaque exécution), secret Kubernetes, puis
+  redémarrage du pod.
+
   Pour essayer la connexion sur le dev, `node scripts/keycloak-dev-users.mjs` crée dans `elite-csp` les
   comptes de test du banc local (`interne`, `cl01`, `ptn01` et trois comptes refusés ; mot de passe = nom
   d'utilisateur). Dev seulement.
@@ -161,6 +166,7 @@ protected/clients/<code>/          les pages d'un client (code en minuscules)
 protected/partners/<code>/         les pages d'un partenaire
 scripts/protected-sections.mjs     lit sections.json (chemin, baseUrl, rôle et groupe de chaque section)
 scripts/protected-sites.mjs        construit les sections, vérifie le site public, écrit le bloc nginx
+scripts/keycloak-dev-setup.mjs     rôles, groupes, client et secret Kubernetes dans le Keycloak du dev
 scripts/keycloak-dev-users.mjs     les comptes de test dans le realm elite-csp du Keycloak du dev
 nginx-docs-authz.js                le contrôle d'accès (njs) : rôle ET groupe, ou internal_users
 keycloak/                          le realm de test elite-csp (banc local seulement)
@@ -187,6 +193,13 @@ docker-compose.protected.yml       le banc local : le site, oauth2-proxy, Keyclo
   oauth2-proxy est un sidecar du pod (`oauth2Proxy.*` dans les valeurs du chart) ; ses sessions vivent dans
   le cookie, si bien que plusieurs répliques les partagent. Les réponses sont `private, no-store` et
   `noindex` ; le journal d'accès nomme le lecteur (`user.email`).
+- **Le menu d'accès**, dans l'en-tête du site public et de chaque section (`src/components/AccessMenu`,
+  type de barre `custom-accessMenu`) : « Se connecter » sans session ; sinon **Interne**, **Clients** et
+  **Partenaires** (des listes déroulantes) selon ce que le compte peut lire, puis un menu à son nom avec
+  « Se déconnecter ». Il lit `GET /_elite/session` (nginx, `docs-authz.js`), qui applique la même règle aux
+  sections de `.generated/protected-sections.json`, copié dans l'image à côté du script njs : le site public
+  ne contient toujours aucun nom de section, et un client ne voit que les siennes. Sans oauth2-proxy (ou
+  avec `npm start`), le menu ne s'affiche pas.
 
 ### Essayer en local
 
@@ -205,7 +218,7 @@ docker compose -f docker-compose.protected.yml up --build
 | partout refusé | `cl01sanstype` (le groupe sans le rôle), `ptn01groupecl01` (un partenaire dans `/clients/CL01`), `sansacces` (ni rôle ni groupe) |
 | `http://localhost:8181/` | la console Keycloak (`admin` / `admin`) |
 
-« Se déconnecter », dans la barre de chaque section, ferme la session d'oauth2-proxy et celle de Keycloak.
+« Se déconnecter », dans le menu au nom du compte, ferme la session d'oauth2-proxy et celle de Keycloak.
 Le realm et les secrets du banc sont des valeurs de test, publiques par construction : la production a son
 propre realm et ses propres secrets (à préparer avec le go-live ; le sidecar oauth2-proxy du chart Helm est
 prêt, activé en dev).

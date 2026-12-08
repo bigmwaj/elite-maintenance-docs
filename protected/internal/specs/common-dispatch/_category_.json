@@ -1,0 +1,8 @@
+{
+  "label": "DSP — Mise à disposition commune",
+  "position": 7,
+  "link": {
+    "type": "doc",
+    "id": "specs/common-dispatch/index"
+  }
+}

@@ -46,6 +46,9 @@ const config = {
     hooks: {
       onBrokenMarkdownLinks: 'throw',
     },
+    // Les identifiants de titre explicites (### Acteur {#ast}), dont les specs internes se servent pour
+    // leurs ancres. Activés par défaut, mais perdus dès que markdown est déclaré ici : à redire.
+    mdx1Compat: {headingIds: true},
   },
 
   // Deux langues, comme l'application : l'anglais, langue par défaut (servi à la racine), et le
@@ -116,6 +119,8 @@ const config = {
           {to: u('/docs/category/scenarios'), position: 'left', label: 'Scenarios'},
           {to: u('/docs/glossary'), position: 'right', label: 'Glossary'},
           {type: 'localeDropdown', position: 'right'},
+          // Connexion, puis Interne / Clients / Partenaires selon le compte (src/components/AccessMenu).
+          {type: 'custom-accessMenu', position: 'right'},
         ],
       },
       footer: {
@@ -180,13 +185,11 @@ const SECTION_LABELS = {
   fr: {
     banner: 'Confidentiel',
     publicDocs: 'Documentation publique',
-    signOut: 'Se déconnecter',
     rights: 'Tous droits réservés. Diffusion restreinte.',
   },
   en: {
     banner: 'Confidential',
     publicDocs: 'Public documentation',
-    signOut: 'Sign out',
     rights: 'All rights reserved. Restricted distribution.',
   },
 };
@@ -242,7 +245,8 @@ function protectedConfig(section) {
           // Des adresses hors du site de la section (le site public, oauth2-proxy) : en HTML brut, puisque
           // Docusaurus ajouterait le baseUrl de la section à un lien to/href.
           {type: 'html', position: 'right', value: `<a class="navbar__item navbar__link" href="${section.locale === 'fr' ? '/fr/docs/' : '/docs/'}">${labels.publicDocs}</a>`},
-          {type: 'html', position: 'right', value: `<a class="navbar__item navbar__link" href="/oauth2/sign_out?rd=/">${labels.signOut}</a>`},
+          // Les autres sections lisibles par le compte, et la déconnexion (src/components/AccessMenu).
+          {type: 'custom-accessMenu', position: 'right'},
         ],
       },
       footer: {

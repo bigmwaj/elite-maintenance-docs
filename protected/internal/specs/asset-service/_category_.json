@@ -1,0 +1,8 @@
+{
+  "label": "AST — Actifs",
+  "position": 5,
+  "link": {
+    "type": "doc",
+    "id": "specs/asset-service/index"
+  }
+}

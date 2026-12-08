@@ -18,6 +18,9 @@ quel client ou quel partenaire.
 
 Tout autre compte connecté voit la page « Accès refusé » (403).
 
+En dev, `node scripts/keycloak-dev-setup.mjs` applique les étapes 2 à 5 et 7 ; les autres environnements
+se configurent à la main, en suivant cette page.
+
 ## 1. Le realm
 
 Le realm `elite-csp`, déjà utilisé par la plateforme. Rien n'y change pour la documentation, sauf ce qui

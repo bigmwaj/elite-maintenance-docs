@@ -1,0 +1,8 @@
+{
+  "label": "DSS — Mise à disposition standard",
+  "position": 11,
+  "link": {
+    "type": "doc",
+    "id": "specs/standard-dispatch-service/index"
+  }
+}

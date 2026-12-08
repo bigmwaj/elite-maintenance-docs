@@ -1,3 +1,4 @@
+import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
@@ -6,9 +7,20 @@ import Heading from '@theme/Heading';
 // mais le compte n'a pas le groupe de la section. Publique, et dans les deux langues à la fois : nginx la sert
 // à la place de la section, quelle que soit sa langue. « Changer de compte » ferme la session (oauth2-proxy,
 // puis Keycloak) et revient à l'accueil.
+//
+// nginx la sert sous l'adresse demandée (/internal/…), avec le statut 403 ou 503. Docusaurus, qui ne connaît
+// pas cette adresse, afficherait « Page introuvable » en prenant la main dans le navigateur : le script
+// ci-dessous, exécuté pendant la lecture de la page, avant celui de Docusaurus, ramène l'adresse affichée à
+// /access-denied. Le statut et l'URL demandée restent ceux du journal de nginx.
+// (/fr/access-denied, la page servie en français, garde son adresse.)
+const KEEP_ROUTE = `if (!/\\/access-denied\\/?$/.test(location.pathname)) history.replaceState(null, '', '/access-denied');`;
+
 export default function AccessDenied() {
   return (
     <Layout title="Accès refusé — Access denied" noFooter={false}>
+      <Head>
+        <script>{KEEP_ROUTE}</script>
+      </Head>
       <main className="container margin-vert--xl">
         <Heading as="h1">Accès refusé</Heading>
         <p>

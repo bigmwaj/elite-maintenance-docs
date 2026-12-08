@@ -1,0 +1,8 @@
+{
+  "label": "INV — Inventaire",
+  "position": 2,
+  "link": {
+    "type": "doc",
+    "id": "specs/inventory-service/index"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "label": "BAS — Service de base",
+  "position": 0,
+  "link": {
+    "type": "doc",
+    "id": "specs/base-service/index"
+  }
+}

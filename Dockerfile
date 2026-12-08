@@ -42,5 +42,8 @@ COPY --from=build /app/.generated/locale-redirects.conf /etc/nginx/snippets/loca
 # Les locations des sections protégées (ADR-018), générées par npm run build à partir de
 # protected/sections.json. Le dépôt d'images est privé : l'image contient la documentation protégée.
 COPY --from=build /app/.generated/protected-locations.conf /etc/nginx/snippets/protected-locations.conf
+# La liste des sections, avec leur règle d'accès, pour le menu d'accès de l'en-tête (/_elite/session) :
+# à côté du script njs, hors du site public.
+COPY --from=build /app/.generated/protected-sections.json /etc/nginx/njs/protected-sections.json
 
 EXPOSE 8080
