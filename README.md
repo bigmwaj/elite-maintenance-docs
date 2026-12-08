@@ -126,6 +126,10 @@ docker compose down
     --from-literal=cookie-secret="$(openssl rand -hex 16)"
   ```
 
+  Pour essayer la connexion sur le dev, `node scripts/keycloak-dev-users.mjs` crée dans `elite-csp` les
+  comptes de test du banc local (`interne`, `cl01`, `ptn01` et trois comptes refusés ; mot de passe = nom
+  d'utilisateur). Dev seulement.
+
   En test et en prod, le sidecar reste désactivé (sections fermées) jusqu'au go-live : il faudra le realm
   de production, son secret, et `oauth2Proxy.issuerUrl` / `redirectUrl` en https.
 
@@ -157,6 +161,7 @@ protected/clients/<code>/          les pages d'un client (code en minuscules)
 protected/partners/<code>/         les pages d'un partenaire
 scripts/protected-sections.mjs     lit sections.json (chemin, baseUrl, rôle et groupe de chaque section)
 scripts/protected-sites.mjs        construit les sections, vérifie le site public, écrit le bloc nginx
+scripts/keycloak-dev-users.mjs     les comptes de test dans le realm elite-csp du Keycloak du dev
 nginx-docs-authz.js                le contrôle d'accès (njs) : rôle ET groupe, ou internal_users
 keycloak/                          le realm de test elite-csp (banc local seulement)
 docker-compose.protected.yml       le banc local : le site, oauth2-proxy, Keycloak
